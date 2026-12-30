@@ -1,6 +1,7 @@
 {
-  "uuid": "bloom-island@bloom.sehaz.space",
+  "uuid": "bloom-island@saaiilbasnet.github.io",
   "name": "Bloom Island Bridge",
-  "description": "Positions Bloom's island window on GNOME Wayland",
+  "description": "Bloom's island for Ubuntu GNOME. Requires Quickshell and system packages; see the repository for installation.",
+  "url": "https://github.com/saaiilbasnet/bloom",
   "shell-version": ["50"]
 }

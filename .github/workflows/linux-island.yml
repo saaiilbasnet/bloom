@@ -28,9 +28,22 @@ jobs:
           node --check bridge/extension.js
           node --test bridge/geometry.test.mjs bridge/state.test.mjs
           sh -n build-deb.sh
+          sh -n build-extension.sh
       - name: Build Debian package
         working-directory: linux/bloom-island
         run: |
           sh build-deb.sh
-          dpkg-deb -I build/bloom-island_0.2.3_all.deb
-          cmp bridge/extension.js build/stage-0.2.3/usr/share/gnome-shell/extensions/bloom-island@bloom.sehaz.space/extension.js
+          dpkg-deb -I build/bloom-island_0.2.4_all.deb
+          cmp bridge/extension.js build/stage-0.2.4/usr/share/gnome-shell/extensions/bloom-island@saaiilbasnet.github.io/extension.js
+      - name: Pack GNOME extension
+        working-directory: linux/bloom-island
+        run: |
+          sh build-extension.sh
+          unzip -t build/bloom-island@saaiilbasnet.github.io.shell-extension.zip
+      - name: Check GNOME review package
+        working-directory: linux/bloom-island
+        run: |
+          python3 -m venv "$RUNNER_TEMP/shexli"
+          "$RUNNER_TEMP/shexli/bin/pip" install shexli==0.2.1
+          "$RUNNER_TEMP/shexli/bin/shexli" --format json build/bloom-island@saaiilbasnet.github.io.shell-extension.zip > "$RUNNER_TEMP/shexli-report.json"
+          python3 -c 'import json, os, sys; report = json.load(open(os.environ["RUNNER_TEMP"] + "/shexli-report.json")); print(report["summary"]); sys.exit(report["summary"]["severity_counts"].get("error", 0) > 0)'
