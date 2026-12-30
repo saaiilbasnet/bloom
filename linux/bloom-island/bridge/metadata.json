@@ -1,0 +1,6 @@
+{
+  "uuid": "bloom-island@bloom.sehaz.space",
+  "name": "Bloom Island Bridge",
+  "description": "Positions Bloom's island window on GNOME Wayland",
+  "shell-version": ["50"]
+}

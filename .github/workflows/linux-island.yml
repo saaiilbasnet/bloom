@@ -1,0 +1,36 @@
+name: Linux island
+
+on:
+  push:
+    paths:
+      - 'linux/bloom-island/**'
+      - '.github/workflows/linux-island.yml'
+  pull_request:
+    paths:
+      - 'linux/bloom-island/**'
+      - '.github/workflows/linux-island.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Check bridge
+        working-directory: linux/bloom-island
+        run: |
+          node --check bridge/extension.js
+          node --test bridge/geometry.test.mjs bridge/state.test.mjs
+          sh -n build-deb.sh
+      - name: Build Debian package
+        working-directory: linux/bloom-island
+        run: |
+          sh build-deb.sh
+          dpkg-deb -I build/bloom-island_0.2.3_all.deb
+          cmp bridge/extension.js build/stage-0.2.3/usr/share/gnome-shell/extensions/bloom-island@bloom.sehaz.space/extension.js

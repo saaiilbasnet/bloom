@@ -143,7 +143,7 @@ MpCmdRun.exe -SignatureUpdate
 
 **Download** the latest build from [Releases](https://github.com/little-systems/bloom/releases/latest). Pick `x64` for most PCs, or `arm64` for Windows on ARM (Snapdragon and other ARM64 PCs).
 
-This repository is the Windows home. Bloom also has native builds for [macOS](https://bloom-for-mac.vercel.app) and [Linux](https://bloom-for-linux.vercel.app).
+This repository is the Windows home. Bloom also has native builds for [macOS](https://bloom-for-mac.vercel.app) and [Linux](https://bloom-for-linux.vercel.app). An experimental [Ubuntu GNOME island package](linux/bloom-island/README.md) is included here; it ports the island only and is separate from the native Linux build.
 
 Or build from source:
 
