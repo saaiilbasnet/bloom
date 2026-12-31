@@ -1,5 +1,5 @@
 Package {
     name: "bloom_island"
-    version: "0.2.6"
+    version: "0.2.7"
     entry: "bloom_island.main"
 }

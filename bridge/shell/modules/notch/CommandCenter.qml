@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.services
 
 // The Command Center panel: binds CommandCenterView to the services and runs
@@ -20,7 +21,6 @@ CommandCenterView {
 	ssid: Network.ssid
 	bluetoothPowered: Bluetooth.powered
 	bluetoothNames: Bluetooth.devices.filter(d => d.connected).map(d => d.name)
-	dockMode: Settings.values["bloom-dock-mode"]
 	notchMode: Settings.values["bloom-notch-mode"]
 	dnd: !!Settings.values["bloom-notifications-dnd"]
 	energySaver: Battery.energySaver
@@ -42,13 +42,16 @@ CommandCenterView {
 	onWifiOpened: root.subpanelRequested("wifi")
 	onBluetoothToggled: Bluetooth.setPowered(!Bluetooth.powered)
 	onBluetoothOpened: root.subpanelRequested("bluetooth")
-	onDockModeCycled: Settings.set("bloom-dock-mode", root._nextMode(root.dockMode))
+	onDisplayRequested: Quickshell.execDetached(["gnome-control-center", "display"])
 	onNotchModeCycled: Settings.set("bloom-notch-mode", root._nextMode(root.notchMode))
-	onDndToggled: Settings.set("bloom-notifications-dnd", !root.dnd)
+	onDndToggled: {
+		Settings.set("bloom-notifications-dnd", !root.dnd);
+		Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.notifications", "show-banners", root.dnd ? "true" : "false"]);
+	}
 	onEnergySaverToggled: Battery.setEnergySaver(!root.energySaver)
-	onPowerRequested: Session.show()
-	onSettingsRequested: Settings.openApp()
-	onRestartRequested: Dock.restartShell()
+	onPowerRequested: Quickshell.execDetached(["sh", Quickshell.shellPath("scripts/gnome-power.sh")])
+	onSettingsRequested: Quickshell.execDetached(["gnome-control-center"])
+	onRestartRequested: Quickshell.reload()
 	onTaskManagerRequested: TaskManager.open()
 	onVolumeChosen: value => Audio.setVolume(value)
 	onBrightnessChosen: percent => Brightness.setPercent(percent)

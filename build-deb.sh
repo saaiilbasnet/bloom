@@ -20,7 +20,7 @@ Package: bloom-island
 Version: $version
 Architecture: all
 Maintainer: Saaiil Basnet
-Depends: gnome-shell (>= 50), gnome-shell (<< 51), quickshell (>= 0.3.2), xwayland, network-manager, bluez, upower, brightnessctl, cava, pipewire-pulse | pulseaudio, qml6-module-qtquick-effects, qml6-module-qtquick-shapes, qt6-svg-plugins, qt6-image-formats-plugins
+Depends: gnome-shell (>= 50), gnome-shell (<< 51), quickshell (>= 0.3.2), xwayland, network-manager, bluez, upower, brightnessctl, cava, pipewire-pulse | pulseaudio, gnome-control-center, gnome-system-monitor, zenity, qml6-module-qtquick-effects, qml6-module-qtquick-shapes, qt6-svg-plugins, qt6-image-formats-plugins
 Section: gnome
 Priority: optional
 Description: Bloom dynamic island for GNOME Shell

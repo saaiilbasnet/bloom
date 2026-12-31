@@ -19,7 +19,6 @@ Item {
 	property string ssid: ""
 	property bool bluetoothPowered: false
 	property var bluetoothNames: []
-	property string dockMode: "smart"
 	property string notchMode: "smart"
 	property bool dnd: false
 	property bool energySaver: false
@@ -33,7 +32,7 @@ Item {
 	signal wifiOpened()
 	signal bluetoothToggled()
 	signal bluetoothOpened()
-	signal dockModeCycled()
+	signal displayRequested()
 	signal notchModeCycled()
 	signal dndToggled()
 	signal energySaverToggled()
@@ -104,15 +103,14 @@ Item {
 		}
 
 		ControlTile {
-			objectName: "tile-dock"
+			objectName: "tile-display"
 			width: root._tileWidth
 			height: Tokens.cc.tile.height
 			theme: root.theme
-			title: I18n.t("notch.commandCenter.dockMode")
+			title: "Display"
 			icon: "bloom-dock"
-			status: root._modeName(root.dockMode)
-			active: root.dockMode === "fixed"
-			onClicked: root.dockModeCycled()
+			status: "Settings"
+			onClicked: root.displayRequested()
 		}
 
 		ControlTile {

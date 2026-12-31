@@ -20,6 +20,15 @@ import "../../common/i18n"
 // unscaled px; the stage scales them from the top centre.
 Item {
 	id: root
+	WheelHandler {
+		target: null
+		acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+		onWheel: event => {
+			const px = event.pixelDelta;
+			const touch = px.x !== 0 || px.y !== 0;
+			root.wheelStep(touch ? -px.x : -event.angleDelta.x / 1.2, touch ? -px.y : -event.angleDelta.y / 1.2);
+		}
+	}
 
 	property string mode: "fixed"
 	property int edgeDelay: 200
@@ -660,16 +669,6 @@ Item {
 
 			HoverHandler { id: pillHover }
 			// Anywhere on the notch; lists and the calendar keep their own.
-			WheelHandler {
-				target: null
-				acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-				onWheel: event => {
-					const px = event.pixelDelta;
-					const touch = px.x !== 0 || px.y !== 0;
-					// Qt's deltas point the other way; a wheel notch is 120 units.
-					root.wheelStep(touch ? -px.x : -event.angleDelta.x / 1.2, touch ? -px.y : -event.angleDelta.y / 1.2);
-				}
-			}
 			// cursor: default — the notch body (Bloom .bloom { cursor: default })
 			TapHandler {
 				onTapped: if (root.panel === "" && !root.open) root.openPanel("")
