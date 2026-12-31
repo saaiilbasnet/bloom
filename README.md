@@ -16,10 +16,15 @@ git clone https://github.com/saaiilbasnet/bloom.git bloom-island
 cd bloom-island
 sh build-deb.sh
 sudo apt install ./build/bloom-island_0.2.5_all.deb
+```
+
+**Log out and back in** so GNOME discovers the newly installed extension. Then enable it:
+
+```sh
 gnome-extensions enable bloom-island@saaiilbasnet.github.io
 ```
 
-The `.deb` installs the GNOME extension and declares its Quickshell, Qt, XWayland, and system-tool dependencies. If GNOME does not find the extension immediately after installation, log out and back in, then run the `gnome-extensions enable` command again. The package supports GNOME Shell 50; `apt` will reject it on other Shell versions.
+The `.deb` declares its Quickshell, Qt, XWayland, and system-tool dependencies. The package supports GNOME Shell 50; `apt` will reject it on other Shell versions. If you used the older `bloom-island@bloom.sehaz.space` UUID, disable that extension before logging out.
 
 ## Disable or remove
 
