@@ -49,6 +49,7 @@ Item {
 	property bool musicEnabled: true
 	property bool compactNotch: true
 	property bool visualizerEnabled: true
+	onVisualizerEnabledChanged: root.musicWatched(root._watching)
 	property bool albumArtEnabled: true
 	property bool ambienceEnabled: true
 	property bool glowEnabled: true
