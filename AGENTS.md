@@ -1,70 +1,9 @@
-# AGENTS.md
+# Contributor notes
 
-Windows-only Tauri v2 app: Rust backend + React 19/TypeScript frontend. Replaces the native Windows taskbar (dock) and adds a notch/island UI. Bun is the package manager. CI runs on `windows-latest`.
+This repository contains an Ubuntu GNOME dynamic island. The GNOME Shell 50 bridge is in `bridge/extension.js`; the Quickshell island is in `bridge/shell/gnome.qml` and `bridge/shell/modules/notch/`. The package builder is `build-deb.sh`, and `package.blood` is the version source. `build/` contains generated artifacts and is ignored.
 
-## Commands
+Run `node --check bridge/extension.js`, `node --test bridge/geometry.test.mjs bridge/state.test.mjs`, and `sh build-deb.sh` before shipping. If Blood 0.0.28 is installed, also run `blood check` and `blood lint`.
 
-Run from the repo root unless noted. Bun 1.4.0, Rust 1.95.0 (pinned in `rust-toolchain.toml`).
+The bridge must restore GNOME's panel and reserved screen space whenever the island exits or the extension is disabled. Keep the Ubuntu install and uninstall commands in `README.md` aligned with the package version and UUID. Preserve the upstream license and attribution when editing copied Quickshell source.
 
-- `bun install` — deps (CI uses `bun install --frozen-lockfile`; never create a root `package-lock.json`)
-- `bun run tauri dev` — full dev loop. Vite is on strict port 1420; do not start `bun run dev` separately
-- `bun run build` — `tsc && vite build`; this is the frontend typecheck. `strict` + `noUnusedLocals`/`noUnusedParameters` fail the build. `bun run test` — frontend helper tests (`bun test`). There is no root lint script
-- `bun run i18n:check` — validates `src/i18n/locales/*.json` and every literal `t("...")` key used in `src/`. Missing translations are warnings with a coverage report (English fallback); invalid keys/placeholders/empty values fail
-- `bun run i18n:reference` — regenerate `docs/TRANSLATION_REFERENCE.md` after changing English messages; commit the generated file. CI checks it with `bun run i18n:reference --check`
-- `bun run i18n:test` — localization fallback, interpolation, plural, and catalog validation tests; runs in CI
-- `cargo fmt --check`, `cargo check --locked`, `cargo clippy --locked --all-targets -- -D warnings`, and `cargo test --locked` in `src-tauri` — CI's Rust gates; warnings fail the build
-- `cargo test --locked` in `src-tauri` — pure-function unit tests. Runs fast on Windows and runs in CI
-- `bun run bump <x.y.z>` — bumps `package.json`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock` together
-- `bun run release <x.y.z>` — bump + commit + tag + push, must be on `main`. The release workflow fails unless all four version files match the tag. Before/after releasing, follow `RELEASE_CHECKLIST.md` (updater manifest verification, N‑1 install smoke test)
-- The website (https://bloom.sehaz.space) lives in `windows/` of [little-systems/bloom-web](https://github.com/little-systems/bloom-web), not in this repository
-
-## Architecture
-
-- Four webview windows, each a separate Vite/HTML entry: `main` = notch (`index.html` → `src/main.tsx` → `src/App.tsx`), `dock` (`dock.html` → `src/Dock.tsx`), `overlay` (`overlay.html` → `src/Overlay.tsx`), `settings` (`settings.html` → `src/Settings.tsx`). Adding or renaming a window means editing `src-tauri/tauri.conf.json`, `vite.config.ts` inputs, the HTML file, and `src-tauri/capabilities/default.json`
-- Rust entrypoint is `src-tauri/src/main.rs`; `lib.rs` is an empty stub. Every `#[tauri::command]` must be registered in the `generate_handler!` list in `main.rs`
-- `commands.rs` = IPC surface; `services.rs` = long-lived Win32 hooks/workers (keyboard hook, thumbnail capture, audio visualizer, AppBar registration); `utils.rs` = settings cache and file IO; `state.rs`/`types.rs` = shared statics/types
-- Backend→frontend events use `app.emit`: `settings-changed`, `settings-external-changed`, `media-update`, `volume-change`, `brightness-change`, `dock-overlap`, `notch-overlap`, `windows-changed`, `update-available`, `auto-update-status`. Listen via `@tauri-apps/api/event`
-
-## Settings
-
-- Stored in `%APPDATA%/bloom/settings.json` as a flat object of `bloom-`-prefixed keys; all values are strings (`"true"`/`"false"` for booleans). `SETTINGS.md` documents every key
-- UI write path: set `localStorage`, then `invoke("save_setting")` → backend caches it and emits `settings-changed`. External file edits are watched and emitted as `settings-external-changed`
-- `src/hooks/useSettingsSync.ts` is the single sync hook for both events and normalizes string booleans/numbers
-- The CSP in `tauri.conf.json` allow-lists network origins (weather APIs only); add new origins there. New Tauri plugins also need permissions in `capabilities/default.json`
-
-## Localization
-
-- Every feature or fix that adds or changes app-facing text must include the English entries in `src/i18n/locales/en.json` and use the helpers in `src/i18n`. This includes settings labels/descriptions, menus, onboarding, dialogs, notices, tooltips, placeholders, and accessibility labels. Do not hardcode new English UI text. Logs, internal identifiers, and names/content supplied by Windows or the user are not translations. The website is separate from the app catalogs.
-- Keep standard i18next JSON v4: nested message keys, `{{name}}` placeholders, and plural keys such as `message_one` / `message_other`. Use `t("semantic.key", { name })` or `tCount("semantic.message", count)`. Translate complete messages rather than concatenated sentence fragments. Do not introduce a custom catalog format or plural/interpolation engine.
-- English is the complete source of truth. Other language files may be partial; missing or invalid messages must safely fall back to English, including plurals. Do not require every language to be updated for a new feature, copy untranslated English into target catalogs, or generate unreviewed translations to fill coverage. When English meaning changes, use a new semantic key or explicitly request review of existing translations.
-- Components that render localized text must call `useTranslation()` to update on language changes. Include the locale in memo dependencies when caching localized output. Use stable identifiers for program behavior, never displayed/translated labels. Keep language persistence and cross-window updates on the existing settings sync path.
-- Native tray messages use the same bundled catalogs through `src-tauri/src/i18n.rs`. When adding a language, register it in `src/i18n/runtime.ts` and the native catalog list; see `TRANSLATING.md` for the workflow and layout limitations.
-- After changing English, run `bun run i18n:reference` and include its output. Before finishing localization-related work, run `bun run i18n:check`, `bun run i18n:reference --check`, `bun run i18n:test`, and `bun run build`, plus appropriate Rust gates for native changes. Review dynamic translation keys manually; literal-key checks do not establish complete UI coverage.
-- Contributor instructions live in `TRANSLATING.md`. Issue contributors use the generated English phrase reference; browser contributors use GitHub's normal fork-and-PR flow. Keep these instructions and the translation issue form aligned with the implementation.
-
-## Git identity
-
-Bloom has two maintainers, and each commits as themselves:
-
-| Maintainer | Commit identity |
-| --- | --- |
-| Sehaz | `SehajveerSingh2005 <sehajveersingh2005@gmail.com>` |
-| Dhanush | `DhanushSantosh <dhanushsantoshs05@gmail.com>` |
-
-- Use the identity configured in the checkout you are working in (`git config user.name` and `git config user.email`). It belongs to whichever maintainer you are working for. Never commit as the other maintainer.
-- Never override the configured identity: do not pass `-c user.name` or `-c user.email`, do not use a placeholder, and do not use a GitHub noreply address.
-- GitHub display names ("sehaz", "Dhanush Santosh") are not commit identities. Use the usernames and emails above.
-- If the configured identity is missing or isn't one of the two above, stop and ask before committing.
-- If a commit accidentally gets the wrong identity, stop and ask before rewriting any published branch or `main`.
-
-## Branching
-
-- Planning, research, and exploratory discussion do not create branches or start implementation; stay on the current branch and avoid touching files unless asked. The user may be working on something else on that branch.
-- When the user explicitly starts implementation for a feature or fix (for example "let's make this", "start the fix", "implement it"), create a new branch from `main` before editing, unless the user asks for an existing branch or the work depends on another branch. Do not stack a new feature or fix onto an unrelated in-progress branch.
-- Commit the implementation on that branch. If the user asks to commit, push, or open a PR (in the initial request or as a follow-up), do those steps without stopping to ask again; otherwise leave the branch local unless asked.
-
-## Gotchas
-
-- The app hides the native Windows taskbar and registers AppBars while running. Any new exit/restart path must restore the taskbar and unregister AppBars, like the tray menu in `main.rs` does. A marker file restores it after a crash
-- The `windows` crate is pinned to 0.62 with an explicit feature list in `Cargo.toml`; add features there when using new Win32 APIs
-- Commits follow conventional commits (`feat:`, `fix:`); release notes are generated from them and commits touching only `website/*`, `.github/*`, or `*.md` are filtered out
+Use the checkout's configured Git identity for commits. Do not override it.
