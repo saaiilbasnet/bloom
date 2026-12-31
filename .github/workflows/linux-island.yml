@@ -19,10 +19,10 @@ jobs:
       - name: Check bridge
         run: |
           node --check bridge/extension.js
-          node --test bridge/geometry.test.mjs bridge/state.test.mjs
+          node --test bridge/geometry.test.mjs bridge/state.test.mjs bridge/shell/services/weather.test.mjs
           sh -n build-deb.sh
       - name: Build Debian package
         run: |
           sh build-deb.sh
-          dpkg-deb -I build/bloom-island_0.2.5_all.deb
-          cmp bridge/extension.js build/stage-0.2.5/usr/share/gnome-shell/extensions/bloom-island@saaiilbasnet.github.io/extension.js
+          dpkg-deb -I build/bloom-island_0.2.6_all.deb
+          cmp bridge/extension.js build/stage-0.2.6/usr/share/gnome-shell/extensions/bloom-island@saaiilbasnet.github.io/extension.js

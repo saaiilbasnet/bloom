@@ -28,6 +28,7 @@ function parseForecast(json) {
 }
 
 function parseIpapi(json) {
+	if (json?.success === false) return null;
 	const lat = json?.latitude ?? json?.lat;
 	const lon = json?.longitude ?? json?.lon;
 	return _validCoordinates(lat, lon) ? { lat: lat, lon: lon, city: json.city || "" } : null;

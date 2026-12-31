@@ -15,7 +15,7 @@ sudo apt update
 git clone https://github.com/saaiilbasnet/bloom.git bloom-island
 cd bloom-island
 sh build-deb.sh
-sudo apt install ./build/bloom-island_0.2.5_all.deb
+sudo apt install ./build/bloom-island_0.2.6_all.deb
 ```
 
 **Log out and back in** so GNOME discovers the newly installed extension. Then enable it:
@@ -42,9 +42,9 @@ The Debian package is built with `sh`, `sed`, and `dpkg-deb`; its version comes 
 
 ```sh
 node --check bridge/extension.js
-node --test bridge/geometry.test.mjs bridge/state.test.mjs
+node --test bridge/geometry.test.mjs bridge/state.test.mjs bridge/shell/services/weather.test.mjs
 sh build-deb.sh
-dpkg-deb -I build/bloom-island_0.2.5_all.deb
+dpkg-deb -I build/bloom-island_0.2.6_all.deb
 ```
 
 The source lives in [`bridge/`](bridge/). Its `extension.js` manages the GNOME panel and Quickshell process; `shell/gnome.qml` loads the island. The copied Bloom for Linux source is GPLv3; see [upstream attribution](bridge/ATTRIBUTION.md), its [license](bridge/UPSTREAM_LICENSE), and the [third-party notices](bridge/licenses/). This repository is also [GPLv3](LICENSE).

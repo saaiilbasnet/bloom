@@ -5,8 +5,8 @@ import Quickshell
 import "weather.js" as Logic
 
 // Current weather for the notch (Bloom useWeather): Open-Meteo for the
-// configured coordinates, else IP geolocation (ipapi.co, then ip-api.com),
-// else Delhi. Refreshes every 30 minutes, but only while the weather widget
+// configured coordinates, else network geolocation (ipwho.is, then ipapi.co).
+// Refreshes every 30 minutes, but only while the weather widget
 // is enabled and configured. The last reading is cached in state so the
 // widget has a value before the first fetch and while offline.
 Singleton {
@@ -72,17 +72,23 @@ Singleton {
 			done({ lat: lat, lon: lon, city: Settings.values["bloom-weather-city"] });
 			return;
 		}
-		// One HTTPS lookup. Without an answer there is no reading: a guessed
-		// place or a plaintext lookup would be worse than asking.
-		root._get("https://ipapi.co/json/", json => {
+		root._get("https://ipwho.is/", json => {
 			const a = Logic.parseIpapi(json);
-			root.needsLocation = !a;
-			if (a) done(root._named(a));
-			else {
-				console.info("bloom weather: no location; set one in Settings → Weather");
-				root._busy = false;
-				root._pending = false;
+			if (a) {
+				root.needsLocation = false;
+				done(root._named(a));
+				return;
 			}
+			root._get("https://ipapi.co/json/", fallback => {
+				const location = Logic.parseIpapi(fallback);
+				root.needsLocation = !location;
+				if (location) done(root._named(location));
+				else {
+					console.info("bloom weather: no location; set one in Settings → Weather");
+					root._busy = false;
+					root._pending = false;
+				}
+			});
 		});
 	}
 
