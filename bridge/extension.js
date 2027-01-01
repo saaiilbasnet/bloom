@@ -1,17 +1,25 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
+import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {islandPosition} from './geometry.js';
 import {shellState} from './state.js';
+import {attachIndicators, restoreIndicators} from './indicators.js';
 
 export default class BloomIslandBridge extends Extension {
     enable() {
         this._windows = new Map();
         this._barHiddenByUs = false;
         this._strutRemoved = false;
+        this._indicatorOriginals = new Map();
+        this._indicatorCapsule = new St.BoxLayout({
+            style: 'background-color: rgba(0, 0, 0, 0.92); border-radius: 18px; padding: 0 5px;',
+            height: 36,
+            reactive: true,
+        });
         this._panelId = Main.layoutManager.panelBox.connect('notify::visible', () => {
             if (this._windows.size > 0 && Main.layoutManager.panelBox.visible) {
                 this._barHiddenByUs = true;
@@ -30,6 +38,7 @@ export default class BloomIslandBridge extends Extension {
         this._statePath = GLib.build_filenamev([stateDir, 'gnome-state.json']);
         this._stateSource = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
             this._publishState();
+            this._syncIndicators();
             return GLib.SOURCE_CONTINUE;
         });
         this._focusId = global.display.connect('notify::focus-window', () => this._publishState());
@@ -86,6 +95,7 @@ export default class BloomIslandBridge extends Extension {
         window.make_above();
         window.stick();
         this._place(window);
+        this._syncIndicators();
         if (!this._strutRemoved) {
             // GNOME keeps the panel's window reservation even while its actor is hidden.
             Main.layoutManager.untrackChrome(Main.layoutManager.panelBox);
@@ -110,6 +120,27 @@ export default class BloomIslandBridge extends Extension {
         const frame = window.get_frame_rect();
         if (frame.x !== position.x || frame.y !== position.y)
             window.move_frame(true, position.x, position.y);
+        this._placeIndicators();
+    }
+
+    _syncIndicators() {
+        if (this._windows.size === 0)
+            return;
+        if (!this._indicatorCapsule.get_parent())
+            Main.layoutManager.addChrome(this._indicatorCapsule, {affectsStruts: false, trackFullscreen: true});
+        this._indicatorCapsule.visible = attachIndicators(Main.panel.statusArea,
+            this._indicatorCapsule, this._indicatorOriginals);
+        this._placeIndicators();
+    }
+
+    _placeIndicators() {
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor || !this._indicatorCapsule)
+            return;
+        const width = this._indicatorCapsule.get_preferred_width(-1)[1];
+        const x = Math.min(monitor.x + monitor.width - width,
+            Math.round(monitor.x + monitor.width / 2 + 250));
+        this._indicatorCapsule.set_position(Math.max(monitor.x, x), monitor.y);
     }
 
     _publishState() {
@@ -164,6 +195,10 @@ export default class BloomIslandBridge extends Extension {
     }
 
     _restorePanel() {
+        if (this._indicatorCapsule?.get_parent()) {
+            restoreIndicators(this._indicatorCapsule, this._indicatorOriginals);
+            Main.layoutManager.removeChrome(this._indicatorCapsule);
+        }
         if (this._strutRemoved) {
             Main.layoutManager.untrackChrome(Main.layoutManager.panelBox);
             Main.layoutManager.trackChrome(Main.layoutManager.panelBox, {affectsStruts: true, trackFullscreen: true});

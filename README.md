@@ -4,7 +4,7 @@ An experimental dynamic island for **Ubuntu 26.04, GNOME Shell 50, and Wayland**
 
 The GNOME bridge starts the island, places it at the top of the screen, and hides GNOME's top bar while the island is running. Disabling the bridge restores the original bar and its screen space. Your GNOME panel settings are not rewritten.
 
-Scroll on the island with a mouse wheel or touchpad to move between its panels. Command Center controls Wi-Fi, Bluetooth, island visibility mode, Do Not Disturb, power saver, sound, and brightness. Its Display, Settings, Task Manager, and Power buttons open the corresponding GNOME tools; Restart reloads the island.
+Scroll on the island with a mouse wheel or touchpad to move between its panels. Command Center controls Wi-Fi, Bluetooth, island visibility mode, Do Not Disturb, power saver, sound, and brightness. Its Display, Settings, Task Manager, and Power buttons open the corresponding GNOME tools; Restart reloads the island. Power offers Lock, Suspend, Log out, Restart, and Shut down. If Clipboard Indicator or Vitals is enabled, its native GNOME control appears in a capsule beside the island, with its original menu.
 
 ## Install from source
 
@@ -17,7 +17,7 @@ sudo apt update
 git clone https://github.com/saaiilbasnet/bloom.git bloom-island
 cd bloom-island
 sh build-deb.sh
-sudo apt install ./build/bloom-island_0.2.7_all.deb
+sudo apt install ./build/bloom-island_0.2.8_all.deb
 ```
 
 **Log out and back in** so GNOME discovers the newly installed extension. Then enable it:
@@ -46,7 +46,7 @@ The Debian package is built with `sh`, `sed`, and `dpkg-deb`; its version comes 
 node --check bridge/extension.js
 node --test bridge/geometry.test.mjs bridge/state.test.mjs bridge/shell/services/weather.test.mjs
 sh build-deb.sh
-dpkg-deb -I build/bloom-island_0.2.7_all.deb
+dpkg-deb -I build/bloom-island_0.2.8_all.deb
 ```
 
 The source lives in [`bridge/`](bridge/). Its `extension.js` manages the GNOME panel and Quickshell process; `shell/gnome.qml` loads the island. The copied Bloom for Linux source is GPLv3; see [upstream attribution](bridge/ATTRIBUTION.md), its [license](bridge/UPSTREAM_LICENSE), and the [third-party notices](bridge/licenses/). This repository is also [GPLv3](LICENSE).

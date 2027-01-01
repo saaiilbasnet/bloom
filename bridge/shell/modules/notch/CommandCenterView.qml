@@ -22,7 +22,6 @@ Item {
 	property string notchMode: "smart"
 	property bool dnd: false
 	property bool energySaver: false
-	property bool powerAvailable: true
 	property real volume: 0
 	property bool muted: false
 	// A whole percent, or -1 when there's no backlight to set.
@@ -211,8 +210,6 @@ Item {
 			x: roundRow.step * 5
 			theme: root.theme
 			icon: "power"
-			enabled: root.powerAvailable
-			opacity: enabled ? 1 : 0.4
 			onClicked: root.powerRequested()
 		}
 	}

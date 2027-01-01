@@ -24,7 +24,6 @@ CommandCenterView {
 	notchMode: Settings.values["bloom-notch-mode"]
 	dnd: !!Settings.values["bloom-notifications-dnd"]
 	energySaver: Battery.energySaver
-	powerAvailable: Settings.values["bloom-enabled-modules"].includes("session")
 	volume: Audio.volume
 	muted: Audio.muted
 	brightness: Brightness.available ? Brightness.percent : -1

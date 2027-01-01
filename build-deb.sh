@@ -12,7 +12,7 @@ stage="build/stage-$version"
 extension="$stage/usr/share/gnome-shell/extensions/bloom-island@saaiilbasnet.github.io"
 rm -rf "$stage"
 mkdir -p "$stage/DEBIAN" "$extension"
-cp bridge/metadata.json bridge/extension.js bridge/geometry.js bridge/state.js bridge/UPSTREAM_LICENSE bridge/ATTRIBUTION.md "$extension/"
+cp bridge/metadata.json bridge/extension.js bridge/geometry.js bridge/state.js bridge/indicators.js bridge/UPSTREAM_LICENSE bridge/ATTRIBUTION.md "$extension/"
 cp -a bridge/shell bridge/licenses "$extension/"
 find "$extension" -type d -name __pycache__ -prune -exec rm -rf '{}' +
 cat > "$stage/DEBIAN/control" <<EOF
